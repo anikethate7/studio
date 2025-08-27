@@ -23,7 +23,7 @@ import { ScrollArea } from "../ui/scroll-area";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 
@@ -52,6 +52,12 @@ export function BugDetailsSheet({ bug, isOpen, onOpenChange, onBugUpdate }: BugD
   const [currentBug, setCurrentBug] = useState(bug);
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (bug) {
+      setCurrentBug(bug);
+    }
+  }, [bug]);
+
   const canEditStatus = user?.role === 'Team Lead' || user?.role === 'Admin';
 
   const handleStatusChange = (newStatus: Bug["status"]) => {
@@ -66,10 +72,8 @@ export function BugDetailsSheet({ bug, isOpen, onOpenChange, onBugUpdate }: BugD
     }
   }
 
-  if (!bug) return null;
-
-  if (!currentBug || currentBug.id !== bug.id) {
-    setCurrentBug(bug);
+  if (!currentBug) {
+    return null; // Don't render if there's no bug
   }
 
   const product = products.find((p) => p.id === currentBug.productId);
