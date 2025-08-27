@@ -1,5 +1,6 @@
+
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -48,12 +49,37 @@ const bugSchema = z.object({
   attachmentLinks: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
 });
 
-export function CreateBugDialog({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+interface CreateBugDialogProps {
+    children: React.ReactNode;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    prefillData?: { productId: string; moduleId: string };
+    onDialogClose?: () => void;
+}
+
+export function CreateBugDialog({ children, open, onOpenChange, prefillData, onDialogClose }: CreateBugDialogProps) {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
+  
+  const handleOpenChange = (newOpen: boolean) => {
+      if(onOpenChange) {
+          onOpenChange(newOpen);
+      } else {
+          setIsDialogOpen(newOpen);
+      }
+
+      if(!newOpen && onDialogClose) {
+        onDialogClose();
+      }
+  }
+
+  const dialogOpenState = open ?? isDialogOpen;
+
   const form = useForm<z.infer<typeof bugSchema>>({
     resolver: zodResolver(bugSchema),
     defaultValues: {
+      productId: "",
+      moduleId: "",
       summary: "",
       stepsToReproduce: "",
       expectedResult: "",
@@ -63,6 +89,17 @@ export function CreateBugDialog({ children }: { children: React.ReactNode }) {
       attachmentLinks: "",
     },
   });
+  
+  useEffect(() => {
+    if(prefillData && dialogOpenState) {
+        form.reset({
+            ...form.getValues(),
+            productId: prefillData.productId,
+            moduleId: prefillData.moduleId
+        })
+    }
+  }, [prefillData, dialogOpenState, form])
+  
 
   const [isChecking, setIsChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<DuplicateBugCheckOutput | null>(null);
@@ -77,7 +114,7 @@ export function CreateBugDialog({ children }: { children: React.ReactNode }) {
     });
     form.reset();
     setCheckResult(null);
-    setOpen(false);
+    handleOpenChange(false);
   };
   
   const handleDuplicateCheck = async () => {
@@ -105,7 +142,7 @@ export function CreateBugDialog({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={dialogOpenState} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-2xl md:max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
@@ -123,7 +160,7 @@ export function CreateBugDialog({ children }: { children: React.ReactNode }) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Product</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select a product" /></SelectTrigger>
                       </FormControl>
@@ -141,7 +178,7 @@ export function CreateBugDialog({ children }: { children: React.ReactNode }) {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Module</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedProductId}>
+                    <Select onValueChange={field.onChange} value={field.value} disabled={!selectedProductId}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select a module" /></SelectTrigger>
                       </FormControl>

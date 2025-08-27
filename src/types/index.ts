@@ -9,6 +9,7 @@ export interface Module {
   id: string;
   name: string;
   productId: string;
+  parentId?: string | null;
   description: string;
 }
 
