@@ -59,6 +59,8 @@ export function CreateBugDialog({ children }: { children: React.ReactNode }) {
       expectedResult: "",
       actualResult: "",
       environment: "Production",
+      appVersion: "",
+      attachmentLinks: "",
     },
   });
 
