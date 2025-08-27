@@ -1,3 +1,4 @@
+
 export interface Product {
   id: string;
   name: string;
@@ -33,6 +34,7 @@ export interface Bug {
 }
 
 export interface User {
+  id: string;
   name: string;
   email: string;
   avatarUrl: string;

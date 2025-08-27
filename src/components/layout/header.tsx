@@ -1,3 +1,4 @@
+
 "use client";
 import {
   Bug,
@@ -5,8 +6,10 @@ import {
   BarChart3,
   PanelLeft,
   PlusCircle,
+  LogOut
 } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,10 +27,9 @@ import {
 } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import AppSidebar from "./app-sidebar";
-import { users } from "@/lib/data";
 import { CreateBugDialog } from "../bugs/create-bug-dialog";
 import { cn } from "@/lib/utils";
-import Link from 'next/link';
+import { useAuth } from "@/context/auth-context";
 
 type View = "dashboard" | "analytics";
 
@@ -37,7 +39,15 @@ interface HeaderProps {
 }
 
 export default function Header({ view, setView }: HeaderProps) {
-  const currentUser = users[2]; // Admin for demo purposes
+  const { user, logout } = useAuth();
+  const router = useRouter();
+
+  if (!user) return null;
+
+  const handleLogout = () => {
+      logout();
+      router.push('/login');
+  }
 
   const navItems = [
       { name: "dashboard", label: "Dashboard", icon: LayoutDashboard},
@@ -92,7 +102,7 @@ export default function Header({ view, setView }: HeaderProps) {
             className="overflow-hidden rounded-full"
           >
             <Image
-              src={currentUser.avatarUrl}
+              src={user.avatarUrl}
               width={36}
               height={36}
               alt="Avatar"
@@ -102,12 +112,15 @@ export default function Header({ view, setView }: HeaderProps) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuLabel>My Account ({user.role})</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem>Settings</DropdownMenuItem>
           <DropdownMenuItem>Support</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Logout</DropdownMenuItem>
+          <DropdownMenuItem onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Logout</span>
+            </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       </div>

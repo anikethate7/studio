@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Bug } from "@/types";
@@ -6,12 +7,27 @@ import AppSidebar from "@/components/layout/app-sidebar";
 import Header from "@/components/layout/header";
 import BugTrackerDashboard from "@/components/bugs/bug-tracker-dashboard";
 import AnalyticsDashboard from "@/components/dashboard/analytics-dashboard";
+import { useAuth } from "@/context/auth-context";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 type View = "dashboard" | "analytics";
 
 export default function Home() {
   const [view, setView] = useState<View>("dashboard");
   const [selectedBug, setSelectedBug] = useState<Bug | null>(null);
+  const { user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (user === null) {
+      router.push("/login");
+    }
+  }, [user, router]);
+  
+  if (!user) {
+    return null; // or a loading spinner
+  }
 
   return (
     <div className="flex min-h-screen w-full bg-background">

@@ -1,21 +1,25 @@
+
 import type { User, Product, Module, Bug } from "@/types";
 
 export const users: User[] = [
   {
-    name: "Alice Johnson",
-    email: "alice@example.com",
+    id: "user-1",
+    name: "Alice Johnson (Tester)",
+    email: "tester@example.com",
     avatarUrl: "https://picsum.photos/id/237/40/40",
     role: "Tester",
   },
   {
-    name: "Bob Williams",
-    email: "bob@example.com",
+    id: "user-2",
+    name: "Bob Williams (Lead)",
+    email: "lead@example.com",
     avatarUrl: "https://picsum.photos/id/238/40/40",
     role: "Team Lead",
   },
   {
-    name: "Charlie Brown",
-    email: "charlie@example.com",
+    id: "user-3",
+    name: "Charlie Brown (Admin)",
+    email: "admin@example.com",
     avatarUrl: "https://picsum.photos/id/239/40/40",
     role: "Admin",
   },
