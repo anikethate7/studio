@@ -12,7 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { modules, products } from "@/lib/data";
-import { Separator } from "../ui/separator";
+import { useState, useEffect } from "react";
 
 interface BugCardProps {
   bug: Bug;
@@ -20,6 +20,12 @@ interface BugCardProps {
 }
 
 export function BugCard({ bug, onSelect }: BugCardProps) {
+  const [formattedDate, setFormattedDate] = useState('');
+
+  useEffect(() => {
+    setFormattedDate(new Date(bug.createdAt).toLocaleDateString());
+  }, [bug.createdAt]);
+
   const getStatusVariant = (
     status: Bug["status"]
   ): "default" | "secondary" | "destructive" | "outline" => {
@@ -62,7 +68,7 @@ export function BugCard({ bug, onSelect }: BugCardProps) {
       </CardContent>
       <CardFooter className="text-xs text-muted-foreground justify-between">
         <span>{bug.reporter.name}</span>
-        <span>{new Date(bug.createdAt).toLocaleDateString()}</span>
+        <span>{formattedDate}</span>
       </CardFooter>
     </Card>
   );
