@@ -15,9 +15,9 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen w-full bg-background">
-      <AppSidebar view={view} setView={setView} />
+      <AppSidebar />
       <div className="flex flex-1 flex-col">
-        <Header />
+        <Header view={view} setView={setView} />
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           {view === "dashboard" && (
             <BugTrackerDashboard

@@ -1,24 +1,13 @@
 "use client";
 import {
   Bug,
-  Home,
-  Menu,
+  LayoutDashboard,
+  BarChart3,
   PanelLeft,
   PlusCircle,
-  Search,
-  Settings,
-  User as UserIcon,
 } from "lucide-react";
 import Image from "next/image";
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -28,7 +17,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -38,12 +26,26 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import AppSidebar from "./app-sidebar";
 import { users } from "@/lib/data";
 import { CreateBugDialog } from "../bugs/create-bug-dialog";
+import { cn } from "@/lib/utils";
+import Link from 'next/link';
 
-export default function Header() {
+type View = "dashboard" | "analytics";
+
+interface HeaderProps {
+    view: View;
+    setView: (view: View) => void;
+}
+
+export default function Header({ view, setView }: HeaderProps) {
   const currentUser = users[2]; // Admin for demo purposes
 
+  const navItems = [
+      { name: "dashboard", label: "Dashboard", icon: LayoutDashboard},
+      { name: "analytics", label: "Analytics", icon: BarChart3},
+  ]
+
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 sm:px-6">
       <Sheet>
         <SheetTrigger asChild>
           <Button size="icon" variant="outline" className="sm:hidden">
@@ -52,19 +54,27 @@ export default function Header() {
           </Button>
         </SheetTrigger>
         <SheetContent side="left" className="sm:max-w-xs p-0">
-          <AppSidebar view="dashboard" setView={() => {}} />
+          <AppSidebar />
         </SheetContent>
       </Sheet>
-      <Breadcrumb className="hidden md:flex">
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <a href="#">Dashboard</a>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="relative ml-auto flex-1 md:grow-0">
+      
+      <nav className="hidden font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
+        {navItems.map(item => (
+             <button
+              key={item.name}
+              onClick={() => setView(item.name as View)}
+              className={cn(
+                "flex w-full items-center gap-2 transition-colors hover:text-foreground",
+                view === item.name ? "text-foreground" : "text-muted-foreground"
+              )}
+            >
+              <item.icon className="h-5 w-5" />
+              <span>{item.label}</span>
+            </button>
+        ))}
+      </nav>
+
+      <div className="flex items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
         <CreateBugDialog>
           <Button size="sm" className="gap-1">
             <PlusCircle className="h-3.5 w-3.5" />
@@ -73,7 +83,6 @@ export default function Header() {
             </span>
           </Button>
         </CreateBugDialog>
-      </div>
       <ThemeToggle />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -101,6 +110,7 @@ export default function Header() {
           <DropdownMenuItem>Logout</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
     </header>
   );
 }

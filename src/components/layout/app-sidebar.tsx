@@ -12,12 +12,7 @@ import { products, modules, bugs } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import type { Product, Module, Bug as BugType } from "@/types";
 
-interface AppSidebarProps {
-  view: "dashboard" | "analytics";
-  setView: (view: "dashboard" | "analytics") => void;
-}
-
-const AppSidebar = ({ view, setView }: AppSidebarProps) => {
+const AppSidebar = () => {
   return (
     <aside className="hidden h-screen w-72 flex-col border-r bg-card p-4 md:flex">
       <div className="flex items-center gap-2 px-2 py-4">
@@ -25,36 +20,7 @@ const AppSidebar = ({ view, setView }: AppSidebarProps) => {
         <h1 className="text-2xl font-bold">BugSlayer</h1>
       </div>
 
-      <nav className="mt-6 flex-1">
-        <ul className="space-y-2">
-          <li>
-            <button
-              onClick={() => setView("dashboard")}
-              className={cn(
-                "flex w-full items-center gap-3 rounded-md px-3 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-                view === "dashboard" && "bg-accent text-accent-foreground"
-              )}
-            >
-              <LayoutDashboard className="h-5 w-5" />
-              <span>Dashboard</span>
-            </button>
-          </li>
-          <li>
-            <button
-              onClick={() => setView("analytics")}
-              className={cn(
-                "flex w-full items-center gap-3 rounded-md px-3 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-                view === "analytics" && "bg-accent text-accent-foreground"
-              )}
-            >
-              <BarChart3 className="h-5 w-5" />
-              <span>Analytics</span>
-            </button>
-          </li>
-        </ul>
-      </nav>
-
-      <div className="flex-1 overflow-auto">
+      <div className="flex-1 overflow-auto mt-6">
         <h2 className="mb-2 px-3 text-sm font-semibold text-muted-foreground">
           Products
         </h2>
