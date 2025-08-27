@@ -12,6 +12,7 @@ import {
 import { products, modules, bugs } from "@/lib/data";
 import type { Product, Module as ModuleType } from "@/types";
 import { CreateBugDialog } from "../bugs/create-bug-dialog";
+import { cn } from "@/lib/utils";
 
 interface ModuleWithChildren extends ModuleType {
   children?: ModuleWithChildren[];
@@ -42,23 +43,23 @@ const ModuleAccordion: React.FC<ModuleAccordionProps> = ({ modules, onAddBug }) 
     <Accordion type="multiple" className="w-full">
       {modules.map((module) => (
         <AccordionItem value={module.id} key={module.id}>
-          <AccordionTrigger className="py-2 text-xs hover:no-underline hover:bg-accent/50 rounded-md">
-            <div className="flex items-center justify-between w-full">
-                <span>{module.name}</span>
-                {isLeaf(module) && (
-                     <button
-                        onClick={(e) => {
-                            e.stopPropagation(); // prevent accordion from toggling
-                            onAddBug(module.productId, module.id)
-                        }}
-                        className="p-1 text-muted-foreground hover:text-foreground"
-                        aria-label={`Add bug to ${module.name}`}
-                        >
-                        <PlusCircle size={14} />
-                    </button>
-                )}
+            <div className="flex items-center w-full rounded-md hover:bg-accent/50">
+              <AccordionTrigger className="py-2 text-xs hover:no-underline flex-1">
+                  <span>{module.name}</span>
+              </AccordionTrigger>
+              {isLeaf(module) && (
+                    <button
+                      onClick={(e) => {
+                          e.stopPropagation();
+                          onAddBug(module.productId, module.id)
+                      }}
+                      className="p-1 text-muted-foreground hover:text-foreground mr-2"
+                      aria-label={`Add bug to ${module.name}`}
+                      >
+                      <PlusCircle size={14} />
+                  </button>
+              )}
             </div>
-          </AccordionTrigger>
           <AccordionContent className="pl-4">
              {isLeaf(module) ? (
                  <ul className="space-y-1 py-1">
