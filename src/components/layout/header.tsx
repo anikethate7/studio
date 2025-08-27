@@ -6,7 +6,8 @@ import {
   BarChart3,
   PanelLeft,
   PlusCircle,
-  LogOut
+  LogOut,
+  FolderKanban,
 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -31,7 +32,7 @@ import { CreateBugDialog } from "../bugs/create-bug-dialog";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/auth-context";
 
-type View = "dashboard" | "analytics";
+type View = "dashboard" | "analytics" | "projects";
 
 interface HeaderProps {
     view: View;
@@ -52,6 +53,7 @@ export default function Header({ view, setView }: HeaderProps) {
   const navItems = [
       { name: "dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["Tester", "Team Lead", "Admin"]},
       { name: "analytics", label: "Analytics", icon: BarChart3, roles: ["Team Lead", "Admin"]},
+      { name: "projects", label: "Manage Projects", icon: FolderKanban, roles: ["Team Lead", "Admin"]},
   ]
 
   const availableNavItems = navItems.filter(item => item.roles.includes(user.role));

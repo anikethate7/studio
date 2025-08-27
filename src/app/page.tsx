@@ -7,11 +7,12 @@ import AppSidebar from "@/components/layout/app-sidebar";
 import Header from "@/components/layout/header";
 import BugTrackerDashboard from "@/components/bugs/bug-tracker-dashboard";
 import AnalyticsDashboard from "@/components/dashboard/analytics-dashboard";
+import ProjectManagementDashboard from "@/components/projects/project-management-dashboard";
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-type View = "dashboard" | "analytics";
+type View = "dashboard" | "analytics" | "projects";
 
 export default function Home() {
   const [view, setView] = useState<View>("dashboard");
@@ -42,6 +43,7 @@ export default function Home() {
             />
           )}
           {view === "analytics" && <AnalyticsDashboard />}
+          {view === "projects" && <ProjectManagementDashboard />}
         </main>
       </div>
     </div>
