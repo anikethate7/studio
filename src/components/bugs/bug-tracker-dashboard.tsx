@@ -1,8 +1,9 @@
+
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import type { Bug } from "@/types";
-import { bugs, products, modules } from "@/lib/data";
+import { bugs as initialBugs, products, modules } from "@/lib/data";
 import { BugCard } from "./bug-card";
 import { BugDetailsSheet } from "./bug-details-sheet";
 import { Input } from "../ui/input";
@@ -24,6 +25,7 @@ export default function BugTrackerDashboard({
   selectedBug,
   onBugSelect,
 }: BugTrackerDashboardProps) {
+  const [bugs, setBugs] = useState<Bug[]>(initialBugs);
   const [filters, setFilters] = useState({
     search: "",
     product: "all",
@@ -35,6 +37,11 @@ export default function BugTrackerDashboard({
   const handleFilterChange = (key: string, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
+  
+  const handleBugUpdate = (updatedBug: Bug) => {
+    setBugs(currentBugs => currentBugs.map(b => b.id === updatedBug.id ? updatedBug : b));
+    onBugSelect(updatedBug);
+  }
 
   const filteredBugs = useMemo(() => {
     return bugs.filter((bug) => {
@@ -54,7 +61,7 @@ export default function BugTrackerDashboard({
         searchMatch && productMatch && moduleMatch && statusMatch && regionMatch
       );
     });
-  }, [filters]);
+  }, [filters, bugs]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -129,6 +136,7 @@ export default function BugTrackerDashboard({
         bug={selectedBug}
         isOpen={!!selectedBug}
         onOpenChange={(open) => !open && onBugSelect(null)}
+        onBugUpdate={handleBugUpdate}
       />
     </div>
   );

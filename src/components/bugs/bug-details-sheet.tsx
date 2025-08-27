@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Bug } from "@/types";
@@ -9,16 +10,28 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from "@/components/ui/select";
 import { Badge } from "../ui/badge";
 import { Separator } from "../ui/separator";
 import { ScrollArea } from "../ui/scroll-area";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+
 
 interface BugDetailsSheetProps {
   bug: Bug | null;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  onBugUpdate: (updatedBug: Bug) => void;
 }
 
 const DetailItem = ({ label, value }: { label: string; value?: React.ReactNode }) => (
@@ -34,11 +47,33 @@ const PreformattedText = ({ text }: { text?: string }) => (
     </pre>
   );
 
-export function BugDetailsSheet({ bug, isOpen, onOpenChange }: BugDetailsSheetProps) {
+export function BugDetailsSheet({ bug, isOpen, onOpenChange, onBugUpdate }: BugDetailsSheetProps) {
+  const { user } = useAuth();
+  const [currentBug, setCurrentBug] = useState(bug);
+  const { toast } = useToast();
+
+  const canEditStatus = user?.role === 'Team Lead' || user?.role === 'Admin';
+
+  const handleStatusChange = (newStatus: Bug["status"]) => {
+    if (currentBug) {
+        const updatedBug = { ...currentBug, status: newStatus };
+        setCurrentBug(updatedBug);
+        onBugUpdate(updatedBug);
+        toast({
+            title: "Status Updated",
+            description: `Bug ${currentBug.issueNo} status changed to ${newStatus}.`
+        })
+    }
+  }
+
   if (!bug) return null;
 
-  const product = products.find((p) => p.id === bug.productId);
-  const module = modules.find((m) => m.id === bug.moduleId);
+  if (!currentBug || currentBug.id !== bug.id) {
+    setCurrentBug(bug);
+  }
+
+  const product = products.find((p) => p.id === currentBug.productId);
+  const module = modules.find((m) => m.id === currentBug.moduleId);
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -46,11 +81,25 @@ export function BugDetailsSheet({ bug, isOpen, onOpenChange }: BugDetailsSheetPr
         <ScrollArea className="h-full">
             <div className="p-6">
                 <SheetHeader className="mb-4">
-                    <div className="flex justify-between items-center">
-                        <SheetTitle className="text-2xl">{bug.issueNo}</SheetTitle>
-                        <Badge>{bug.status}</Badge>
+                    <div className="flex justify-between items-start">
+                        <SheetTitle className="text-2xl">{currentBug.issueNo}</SheetTitle>
+                        {canEditStatus ? (
+                             <Select onValueChange={handleStatusChange} defaultValue={currentBug.status}>
+                                <SelectTrigger className="w-[180px]">
+                                    <SelectValue placeholder="Change status" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="New">New</SelectItem>
+                                    <SelectItem value="Verified">Verified</SelectItem>
+                                    <SelectItem value="In Progress">In Progress</SelectItem>
+                                    <SelectItem value="Closed">Closed</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        ) : (
+                            <Badge>{currentBug.status}</Badge>
+                        )}
                     </div>
-                    <SheetDescription className="!mt-2">{bug.summary}</SheetDescription>
+                    <SheetDescription className="!mt-2">{currentBug.summary}</SheetDescription>
                 </SheetHeader>
                 
                 <Separator className="my-4" />
@@ -60,33 +109,33 @@ export function BugDetailsSheet({ bug, isOpen, onOpenChange }: BugDetailsSheetPr
                     <div className="divide-y rounded-md border">
                         <DetailItem label="Product" value={product?.name} />
                         <DetailItem label="Module" value={module?.name} />
-                        <DetailItem label="App Version" value={bug.appVersion} />
-                        <DetailItem label="Environment" value={bug.environment} />
-                        <DetailItem label="Region" value={bug.region} />
-                        <DetailItem label="Device" value={bug.device} />
-                        <DetailItem label="Reporter" value={bug.reporter.name} />
-                        <DetailItem label="Created At" value={new Date(bug.createdAt).toLocaleString()} />
+                        <DetailItem label="App Version" value={currentBug.appVersion} />
+                        <DetailItem label="Environment" value={currentBug.environment} />
+                        <DetailItem label="Region" value={currentBug.region} />
+                        <DetailItem label="Device" value={currentBug.device} />
+                        <DetailItem label="Reporter" value={currentBug.reporter.name} />
+                        <DetailItem label="Created At" value={new Date(currentBug.createdAt).toLocaleString()} />
                     </div>
 
                     <h3 className="text-lg font-semibold">Reproduction</h3>
                      <div className="space-y-2">
                         <h4 className="font-semibold text-muted-foreground">Steps to Reproduce</h4>
-                        <PreformattedText text={bug.stepsToReproduce} />
+                        <PreformattedText text={currentBug.stepsToReproduce} />
                      </div>
                      <div className="space-y-2">
                         <h4 className="font-semibold text-muted-foreground">Expected Result</h4>
-                         <PreformattedText text={bug.expectedResult} />
+                         <PreformattedText text={currentBug.expectedResult} />
                      </div>
                       <div className="space-y-2">
                         <h4 className="font-semibold text-muted-foreground">Actual Result</h4>
-                         <PreformattedText text={bug.actualResult} />
+                         <PreformattedText text={currentBug.actualResult} />
                      </div>
 
-                    {bug.attachmentLinks && bug.attachmentLinks.length > 0 && (
+                    {currentBug.attachmentLinks && currentBug.attachmentLinks.length > 0 && (
                         <div>
                             <h3 className="text-lg font-semibold mb-2">Attachments</h3>
                              <div className="space-y-2">
-                                {bug.attachmentLinks.map((link, index) => (
+                                {currentBug.attachmentLinks.map((link, index) => (
                                 <Link
                                     href={link}
                                     target="_blank"

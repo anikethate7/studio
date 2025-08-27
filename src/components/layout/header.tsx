@@ -50,9 +50,11 @@ export default function Header({ view, setView }: HeaderProps) {
   }
 
   const navItems = [
-      { name: "dashboard", label: "Dashboard", icon: LayoutDashboard},
-      { name: "analytics", label: "Analytics", icon: BarChart3},
+      { name: "dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["Tester", "Team Lead", "Admin"]},
+      { name: "analytics", label: "Analytics", icon: BarChart3, roles: ["Team Lead", "Admin"]},
   ]
+
+  const availableNavItems = navItems.filter(item => item.roles.includes(user.role));
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 sm:px-6">
@@ -69,7 +71,7 @@ export default function Header({ view, setView }: HeaderProps) {
       </Sheet>
       
       <nav className="hidden font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
-        {navItems.map(item => (
+        {availableNavItems.map(item => (
              <button
               key={item.name}
               onClick={() => setView(item.name as View)}
@@ -85,14 +87,16 @@ export default function Header({ view, setView }: HeaderProps) {
       </nav>
 
       <div className="flex items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
-        <CreateBugDialog>
-          <Button size="sm" className="gap-1">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              Create Bug
-            </span>
-          </Button>
-        </CreateBugDialog>
+        { (user.role === 'Tester' || user.role === 'Team Lead' || user.role === 'Admin') && (
+            <CreateBugDialog>
+            <Button size="sm" className="gap-1">
+                <PlusCircle className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                Create Bug
+                </span>
+            </Button>
+            </CreateBugDialog>
+        )}
       <ThemeToggle />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
